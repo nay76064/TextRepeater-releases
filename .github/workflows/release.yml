@@ -1,0 +1,66 @@
+name: Create release from CHANGELOG
+
+# Tag-triggered: pushing a `vX.Y.Z` tag creates (or updates) the GitHub Release
+# with its notes parsed from the matching `## [X.Y.Z]` section of CHANGELOG.md.
+# The signed APK is NOT built here — it is attached afterwards with `gh release upload`
+# from the maintainer's machine, so no keystore or signing secret ever enters CI.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          NOTES="${RUNNER_TEMP}/release-notes.md"
+
+          if ! grep -qF "## [${VERSION}]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [${VERSION}]' section. Add one before tagging ${TAG}."
+            exit 1
+          fi
+
+          awk -v ver="$VERSION" '
+            index($0, "## [" ver "]") == 1 { found = 1; next }
+            /^## / && found { exit }
+            found { print }
+          ' CHANGELOG.md > "$NOTES"
+
+          if [ ! -s "$NOTES" ]; then
+            echo "::error::The '## [${VERSION}]' section in CHANGELOG.md is empty. Fill it in before tagging ${TAG}."
+            exit 1
+          fi
+
+          echo "path=${NOTES}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          NOTES_PATH: ${{ steps.notes.outputs.path }}
+        run: |
+          set -euo pipefail
+          TITLE="Text Repeater ${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_PATH"
+          else
+            gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES_PATH"
+          fi
