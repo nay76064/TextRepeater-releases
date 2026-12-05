@@ -66,6 +66,10 @@ Keystores, signing passwords and other credentials never leave the maintainer's
 machine and are never committed here (see [.gitignore](.gitignore)); APKs are attached
 to GitHub Releases, never committed to git.
 
+## Security
+
+Report a vulnerability privately — see [SECURITY.md](SECURITY.md).
+
 ## License
 
 Proprietary software, © 2025–2026 Nay Win Aung. Free to download and use personally;
