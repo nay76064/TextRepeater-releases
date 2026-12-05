@@ -63,9 +63,12 @@ them.
 
 1. **Source repo** — increment `versionCode` and set `versionName` in
    `www/android/app/build.gradle`, mirror `versionName` in `www/package.json`, build
-   with `www/apk-build.sh`, verify the signer fingerprint, commit on `main`.
+   with `www/apk-build.sh`, verify the signer fingerprint, commit on `main`. Record the
+   APK's checksum:
+   `sha256sum www/android/app/build/outputs/apk/release/app-release.apk`.
 2. **This repo** — add a `## [X.Y.Z] - YYYY-MM-DD` section to
-   [CHANGELOG.md](CHANGELOG.md) and commit it. The section must exist in the commit
+   [CHANGELOG.md](CHANGELOG.md), including the APK's SHA-256 under `### Notes` so it is
+   published with the release notes, and commit it. The section must exist in the commit
    the tag will point at.
 3. **Tag here** — the [release workflow](.github/workflows/release.yml) creates the
    GitHub Release with notes parsed from that CHANGELOG section. Watch it finish —
@@ -80,14 +83,15 @@ them.
 
    If the workflow fails, add the missing CHANGELOG section, commit, delete the
    failed tag (no release was published), then re-tag and push.
-4. **Attach the APK** built in step 1 — run this from the source-repo clone, then
-   append the checksum it prints to the release notes:
+4. **Attach the APK** built in step 1 — run this from the source-repo clone:
 
    ```bash
    gh release upload vX.Y.Z www/android/app/build/outputs/apk/release/app-release.apk \
      --repo nay76064/TextRepeater-releases
-   sha256sum www/android/app/build/outputs/apk/release/app-release.apk
    ```
+
+   The release notes come from CHANGELOG.md and are refreshed by the workflow on every
+   run — never edit published notes by hand, they would be overwritten.
 5. **Record the shipped commit** — back in the source repo:
 
    ```bash

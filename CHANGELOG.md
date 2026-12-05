@@ -37,6 +37,8 @@ must have a `## [X.Y.Z] - YYYY-MM-DD` section here before the tag is pushed.
 
 - `versionCode` **3**, signed with the same certificate as 1.0.0, so it installs as a
   normal in-place update.
+- `TextRepeater-1.1.0.apk` SHA-256:
+  `c87c0d310740f17af3b2214d6c7f95dbfdae828ede610d88da066431d06b7bce`
 
 ## [1.0.0] - 2026-11-30
 
@@ -49,3 +51,5 @@ must have a `## [X.Y.Z] - YYYY-MM-DD` section here before the tag is pushed.
 
 - `versionCode` **2**; built 2026-11-29 from the release-ready tree
 - Includes the Phase 1–4 security/code remediation and release packaging
+- `TextRepeater-1.0.0.apk` SHA-256:
+  `dba4e7c51b321c9faac90e4c8f0cb1cd136ae643dc43f0d25518b2566dd25070`
