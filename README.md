@@ -81,8 +81,11 @@ them.
      "$(gh run list --repo nay76064/TextRepeater-releases --limit 1 --json databaseId -q '.[0].databaseId')"
    ```
 
-   If the workflow fails, add the missing CHANGELOG section, commit, delete the
-   failed tag (no release was published), then re-tag and push.
+   If the workflow fails, add the missing CHANGELOG section on `main` and commit.
+   No release was published, so the tag can be redone: the *Release tags are
+   immutable* ruleset (Settings → Rules) blocks tag deletion — temporarily disable
+   it, delete the failed tag, re-create it on the corrected commit, push, and
+   re-enable the ruleset.
 4. **Attach the APK** built in step 1 — run this from the source-repo clone:
 
    ```bash

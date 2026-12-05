@@ -58,11 +58,11 @@ jobs:
           set -e
 
           if [ "$rc" -eq 2 ]; then
-            echo "::error::CHANGELOG.md has no '## [${VERSION}]' heading at the start of a line. The section must exist in the commit this tag points to: add it, commit, then delete this failed tag (no release was published), re-tag and push."
+            echo "::error::CHANGELOG.md has no '## [${VERSION}]' heading at the start of a line, and no release was published. Fix: add the section on main and commit, then disable the 'Release tags are immutable' ruleset (Settings -> Rules), delete tag ${TAG}, re-create it on the corrected commit, and push."
             exit 1
           fi
           if [ -z "$(tr -d '[:space:]' < "$NOTES")" ]; then
-            echo "::error::The '## [${VERSION}]' section in CHANGELOG.md is empty. Fill it in, commit, then delete this failed tag (no release was published), re-tag and push."
+            echo "::error::The '## [${VERSION}]' section in CHANGELOG.md is empty, and no release was published. Fix: fill it in on main and commit, then disable the 'Release tags are immutable' ruleset (Settings -> Rules), delete tag ${TAG}, re-create it on the corrected commit, and push."
             exit 1
           fi
 
