@@ -28,6 +28,23 @@ share text. Fully offline and on-device: no accounts, no analytics.
 Every build since 1.0.0 is signed with the same certificate, so updates install in
 place — no uninstall, no data loss.
 
+### Verify your download
+
+- **Signing certificate** — every release APK must present this SHA-256 digest:
+
+  `79fad0a1199bb3ae0ec5d6911592afb61a01f2b36b97dbc181ae8ea7277c9ca3`
+
+  ```bash
+  apksigner verify --print-certs TextRepeater-<version>.apk   # compare the SHA-256 digest
+  ```
+
+- **File checksum** — each release's notes list the exact SHA-256 of the attached
+  APK; compare it with:
+
+  ```bash
+  sha256sum TextRepeater-<version>.apk
+  ```
+
 ## App info
 
 | | |
@@ -44,22 +61,38 @@ place — no uninstall, no data loss.
 Releases are built from the private source repository; this repository only publishes
 them.
 
-1. **Source repo** — bump `versionCode` (+1) and `versionName`, build with
-   `www/apk-build.sh`, verify the signer fingerprint, commit on `main`.
+1. **Source repo** — increment `versionCode` and set `versionName` in
+   `www/android/app/build.gradle`, mirror `versionName` in `www/package.json`, build
+   with `www/apk-build.sh`, verify the signer fingerprint, commit on `main`.
 2. **This repo** — add a `## [X.Y.Z] - YYYY-MM-DD` section to
-   [CHANGELOG.md](CHANGELOG.md) and commit it.
+   [CHANGELOG.md](CHANGELOG.md) and commit it. The section must exist in the commit
+   the tag will point at.
 3. **Tag here** — the [release workflow](.github/workflows/release.yml) creates the
-   GitHub Release, with its notes parsed from that CHANGELOG section:
+   GitHub Release with notes parsed from that CHANGELOG section. Watch it finish —
+   `gh release upload` fails if the Release does not exist yet:
 
    ```bash
    git tag -a vX.Y.Z -m "Text Repeater vX.Y.Z"
    git push origin main vX.Y.Z
+   gh run watch --exit-status --repo nay76064/TextRepeater-releases \
+     "$(gh run list --repo nay76064/TextRepeater-releases --limit 1 --json databaseId -q '.[0].databaseId')"
    ```
 
-4. **Attach the APK** built in step 1:
+   If the workflow fails, add the missing CHANGELOG section, commit, delete the
+   failed tag (no release was published), then re-tag and push.
+4. **Attach the APK** built in step 1 — run this from the source-repo clone, then
+   append the checksum it prints to the release notes:
 
    ```bash
-   gh release upload vX.Y.Z path/to/app-release.apk --repo nay76064/TextRepeater-releases
+   gh release upload vX.Y.Z www/android/app/build/outputs/apk/release/app-release.apk \
+     --repo nay76064/TextRepeater-releases
+   sha256sum www/android/app/build/outputs/apk/release/app-release.apk
+   ```
+5. **Record the shipped commit** — back in the source repo:
+
+   ```bash
+   git tag -a vX.Y.Z -m "Text Repeater vX.Y.Z"
+   git push origin vX.Y.Z
    ```
 
 Keystores, signing passwords and other credentials never leave the maintainer's

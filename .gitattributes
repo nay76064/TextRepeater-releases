@@ -1,0 +1,3 @@
+# Normalize every text file to LF so the release workflow's parsing is
+# deterministic regardless of the platform a clone is made on.
+* text=auto eol=lf

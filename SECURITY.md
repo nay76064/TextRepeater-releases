@@ -8,13 +8,21 @@
 | Older releases | No — update to the latest release |
 
 Only the latest published release is supported. Download APKs **only** from this
-repository's [Releases page](https://github.com/nay76064/TextRepeater-releases/releases);
-every build since 1.0.0 is signed with the same certificate.
+repository's [Releases page](https://github.com/nay76064/TextRepeater-releases/releases).
+
+Every release APK is signed with the same certificate; verify it against this
+SHA-256 digest:
+
+`79fad0a1199bb3ae0ec5d6911592afb61a01f2b36b97dbc181ae8ea7277c9ca3`
+
+```bash
+apksigner verify --print-certs TextRepeater-<version>.apk
+sha256sum TextRepeater-<version>.apk   # compare with the checksum in the release notes
+```
 
 ## Reporting a vulnerability
 
-The source code is not public and this repository has no public issue tracker.
-Please report security problems privately by email:
+The source code is not public. Please report security problems privately by email:
 
 **nay76064@gmail.com**
 

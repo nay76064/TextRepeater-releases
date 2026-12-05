@@ -2,15 +2,24 @@
 *.jks
 *.keystore
 *.p12
+*.pfx
 *.pem
+*.gpg
+*.asc
+*.key
 keystore.properties
+gradle.properties
 local.properties
 .env
 .env.*
+.envrc
+google-services.json
 
 # APKs are attached to GitHub Releases, never committed
 *.apk
 *.aab
+*.apks
+*.idsig
 
 # Build output & dependencies
 build/
@@ -20,3 +29,6 @@ node_modules/
 
 # OS / editor noise
 .DS_Store
+.idea/
+*.iml
+*.log

@@ -10,9 +10,6 @@ on:
     tags:
       - "v*"
 
-permissions:
-  contents: write
-
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -20,9 +17,14 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Extract release notes from CHANGELOG.md
         id: notes
@@ -33,19 +35,34 @@ jobs:
           VERSION="${TAG#v}"
           NOTES="${RUNNER_TEMP}/release-notes.md"
 
-          if ! grep -qF "## [${VERSION}]" CHANGELOG.md; then
-            echo "::error::CHANGELOG.md has no '## [${VERSION}]' section. Add one before tagging ${TAG}."
+          # Tags must be plain semver (v1.2.3) or semver with a prerelease suffix
+          # (v1.2.3-rc.1). This rejects junk such as `vUnreleased`, which would
+          # otherwise match the CHANGELOG's `## [Unreleased]` heading.
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::Tag '${TAG}' is not a valid release tag. Use vX.Y.Z (or vX.Y.Z-rc.1 for a prerelease)."
             exit 1
           fi
 
+          # One awk pass: exit 2 unless a `## [X.Y.Z]` heading starts at column 1,
+          # otherwise print the section body up to the next `## ` heading.
+          # \r is stripped so a CRLF checkout cannot fake a non-empty section.
+          set +e
           awk -v ver="$VERSION" '
+            { sub(/\r$/, "") }
             index($0, "## [" ver "]") == 1 { found = 1; next }
             /^## / && found { exit }
             found { print }
+            END { if (!found) exit 2 }
           ' CHANGELOG.md > "$NOTES"
+          rc=$?
+          set -e
 
-          if [ ! -s "$NOTES" ]; then
-            echo "::error::The '## [${VERSION}]' section in CHANGELOG.md is empty. Fill it in before tagging ${TAG}."
+          if [ "$rc" -eq 2 ]; then
+            echo "::error::CHANGELOG.md has no '## [${VERSION}]' heading at the start of a line. The section must exist in the commit this tag points to: add it, commit, then delete this failed tag (no release was published), re-tag and push."
+            exit 1
+          fi
+          if [ -z "$(tr -d '[:space:]' < "$NOTES")" ]; then
+            echo "::error::The '## [${VERSION}]' section in CHANGELOG.md is empty. Fill it in, commit, then delete this failed tag (no release was published), re-tag and push."
             exit 1
           fi
 
@@ -58,9 +75,18 @@ jobs:
           NOTES_PATH: ${{ steps.notes.outputs.path }}
         run: |
           set -euo pipefail
-          TITLE="Text Repeater ${TAG#v}"
+          VERSION="${TAG#v}"
+          TITLE="Text Repeater ${VERSION}"
+
+          # A prerelease tag (v1.2.3-rc.1) must never become `/releases/latest`,
+          # which is what the README and SECURITY.md download links point at.
+          EXTRA_ARGS=()
+          if [[ "$VERSION" == *-* ]]; then
+            EXTRA_ARGS=(--prerelease --latest=false)
+          fi
+
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_PATH"
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_PATH" --draft=false "${EXTRA_ARGS[@]}"
           else
-            gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES_PATH"
+            gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES_PATH" "${EXTRA_ARGS[@]}"
           fi
