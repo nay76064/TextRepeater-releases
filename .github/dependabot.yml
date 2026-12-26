@@ -1,0 +1,14 @@
+version: 2
+
+# Keeps SHA-pinned actions and app dependencies fresh. Add this file to both
+# repositories. Delete an ecosystem block that does not apply (e.g. npm for a
+# native-only app, or gradle if the Android project lives elsewhere).
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
