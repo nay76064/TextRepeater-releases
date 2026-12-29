@@ -9,6 +9,49 @@ must have a `## [X.Y.Z] - YYYY-MM-DD` section here before the tag is pushed.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+### Added
+
+- R8 code shrinking and resource shrinking for release builds; the redundant
+  `INTERNET` permission was removed, so the app is fully offline with no network
+  permission declared
+- Android Export now writes the result to a cache `.txt` file and opens the system
+  share sheet (the previous `<a download>` was a silent no-op in Android WebView)
+- Repeater improvements: expandable full-screen result viewer, character/line/word
+  stats, `len / limit` compatibility report with tap feedback, Clear history action,
+  and Save preset moved below the input
+- Test suite: 32 Vitest tests covering text transformation, decoration, progressive
+  modes, clamping, separator joining, storage guards, plus negative security checks
+  (no network APIs, CSP present, `privacy.html` shipped, no remote assets/hosts)
+- ESLint 9 flat config, Prettier and `.editorconfig`; lint and test wired into CI
+- Focus trap + focus restore in Settings, Help and the full-screen result dialog;
+  localized Home badges and Help content; `prefers-reduced-motion` support; UI version
+  now read from `package.json` at build time
+
+### Changed
+
+- Dependency cleanup and updates: removed unused `@capacitor/assets` and the `tar`
+  override; both `npm audit` and `npm audit --omit=dev` now report 0 vulnerabilities
+- Home screen heading safe-centering; Settings modal height cap and scrolling;
+  style-chip labels no longer forced uppercase
+- Removed duplicate `www/privacy.html` (shipped copy lives in `www/public/`), unused
+  PWA manifest, dead custom-font pipeline, Android template leftovers, placeholder
+  Android tests and tracked release baseline artifacts
+- Docs refreshed for current checks, CI, R8 and release process
+
+### Fixed
+
+- Library card nested button; ErrorBoundary now exposes `role="alert"`; Random Text
+  button labelled; toast position respects safe area; clean dependency audit
+
+### Notes
+
+- `versionCode` **4**, signed with the same certificate as 1.0.0 and 1.1.0, so it
+  installs as a normal in-place update.
+- `TextRepeater-1.2.0.apk` SHA-256:
+  `a7c35991e0b635cc79b17dbb71e26acc29b5a9ae5c2733c5fabe209c9710f950`
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
